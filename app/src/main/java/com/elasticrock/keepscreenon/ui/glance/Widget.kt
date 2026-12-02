@@ -3,7 +3,6 @@ package com.elasticrock.keepscreenon.ui.glance
 import android.content.Context
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
-import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
@@ -51,9 +50,12 @@ fun WidgetContent(keepScreenOnRepository: KeepScreenOnRepository) {
         modifier = GlanceModifier
             .fillMaxSize()
             .clickable {
-                when(keepScreenOnState.value) {
-                    KeepScreenOnState.PermissionNotGranted -> {
-                        context.startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS).apply { data = ("package:" + context.packageName).toUri() }.addFlags(FLAG_ACTIVITY_NEW_TASK) )
+                when (val state = keepScreenOnState.value) {
+                    is KeepScreenOnState.PermissionNotGranted -> {
+                        context.startActivity(
+                            Intent(state.settingsAction, "package:${context.packageName}".toUri())
+                                .addFlags(FLAG_ACTIVITY_NEW_TASK)
+                        )
                     }
                     is KeepScreenOnState.Disabled -> {
                         coroutineScope.launch {
@@ -71,7 +73,7 @@ fun WidgetContent(keepScreenOnRepository: KeepScreenOnRepository) {
                 when (keepScreenOnState.value) {
                     is KeepScreenOnState.Disabled -> GlanceTheme.colors.background
                     is KeepScreenOnState.Enabled -> GlanceTheme.colors.primary
-                    KeepScreenOnState.PermissionNotGranted -> GlanceTheme.colors.errorContainer
+                is KeepScreenOnState.PermissionNotGranted -> GlanceTheme.colors.errorContainer
                 }
             ),
         verticalAlignment = Alignment.CenterVertically,
@@ -81,7 +83,7 @@ fun WidgetContent(keepScreenOnRepository: KeepScreenOnRepository) {
             provider = when (keepScreenOnState.value) {
                 is KeepScreenOnState.Disabled -> ImageProvider(R.drawable.outline_lock_clock_qs)
                 is KeepScreenOnState.Enabled -> ImageProvider(R.drawable.outline_lock_clock_crossed)
-                KeepScreenOnState.PermissionNotGranted -> ImageProvider(R.drawable.outline_error_outline_24)
+                is KeepScreenOnState.PermissionNotGranted -> ImageProvider(R.drawable.outline_error_outline_24)
             },
             contentDescription = null,
             modifier = GlanceModifier.size(40.dp),
@@ -89,7 +91,7 @@ fun WidgetContent(keepScreenOnRepository: KeepScreenOnRepository) {
                 when (keepScreenOnState.value) {
                     is KeepScreenOnState.Disabled -> GlanceTheme.colors.onBackground
                     is KeepScreenOnState.Enabled -> GlanceTheme.colors.onPrimary
-                    KeepScreenOnState.PermissionNotGranted -> GlanceTheme.colors.onErrorContainer
+                    is KeepScreenOnState.PermissionNotGranted -> GlanceTheme.colors.onErrorContainer
                 }
             )
         )

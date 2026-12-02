@@ -55,4 +55,12 @@ class PreferencesRepository @Inject constructor(private val preferencesDataStore
     val maximumTimeout = preferencesDataStoreSource.getFlow(preferencesDataStoreSource.maximumTimeoutKey).map { value ->
         value ?: Int.MAX_VALUE
     }
+
+    suspend fun saveOverlayMode(value: Boolean) {
+        preferencesDataStoreSource.save(preferencesDataStoreSource.overlayModeKey, value)
+    }
+
+    val overlayMode = preferencesDataStoreSource.getFlow(preferencesDataStoreSource.overlayModeKey).map { value ->
+        value ?: false
+    }
 }

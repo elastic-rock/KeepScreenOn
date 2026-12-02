@@ -17,6 +17,7 @@ class PreferencesDataStoreSource @Inject constructor(private val dataStore: Data
     val shutdownKey = booleanPreferencesKey("listen_for_shutdown")
     val previousScreenTimeoutKey = intPreferencesKey("previous_screen_timeout")
     val maximumTimeoutKey = intPreferencesKey("maximum_timeout")
+    val overlayModeKey = booleanPreferencesKey("overlay_mode")
     val isTileAddedKey = booleanPreferencesKey("is_tile_added")
     val openCountKey = intPreferencesKey("open_count")
     val isNotificationPermissionDeniedPermanentlyKey = booleanPreferencesKey("is_notification_permission_denied_permanently")
@@ -27,6 +28,7 @@ class PreferencesDataStoreSource @Inject constructor(private val dataStore: Data
         shutdownKey,
         previousScreenTimeoutKey,
         maximumTimeoutKey,
+        overlayModeKey,
         isTileAddedKey,
         openCountKey,
         isNotificationPermissionDeniedPermanentlyKey

@@ -73,7 +73,8 @@ class MainScreenViewModel @Inject constructor(
         _isNotificationPermissionGranted,
         _currentScreenTimeout,
         _addTileDialogOpen,
-        _isRestoreOnShutdown
+        _isRestoreOnShutdown,
+        preferencesRepository.overlayMode
     ) { flowArray ->
         val state = flowArray[0] as MainScreenState
         val isRestoreWhenBatteryLowEnabled = flowArray[1] as Boolean
@@ -89,6 +90,7 @@ class MainScreenViewModel @Inject constructor(
         val currentScreenTimeout = flowArray[11] as Int
         val addTileDialogOpen = flowArray[12] as Boolean
         val isRestoreOnShutdown = flowArray[13] as Boolean
+        val overlayMode = flowArray[14] as Boolean
         state.copy(
             isRestoreWhenBatteryLowEnabled = isRestoreWhenBatteryLowEnabled,
             isRestoreWhenScreenOffEnabled = isRestoreWhenScreenOffEnabled,
@@ -99,6 +101,7 @@ class MainScreenViewModel @Inject constructor(
             isNotificationPermissionDeniedPermanently = isNotificationPermissionDeniedPermanently,
             keepScreenOnState = keepScreenOnState,
             canWriteSystemSettings = canWriteSystemSettings,
+            overlayMode = overlayMode,
             isIgnoringBatteryOptimizations = isIgnoringBatteryOptimizations,
             isNotificationPermissionGranted = isNotificationPermissionGranted,
             currentScreenTimeout = currentScreenTimeout,
@@ -129,6 +132,12 @@ class MainScreenViewModel @Inject constructor(
     fun onMaxTimeoutChange(value: Int) {
         viewModelScope.launch {
             preferencesRepository.saveMaximumTimeout(value)
+        }
+    }
+
+    fun onOverlayModeChange(value: Boolean) {
+        viewModelScope.launch {
+            keepScreenOnRepository.setOverlayMode(value)
         }
     }
 

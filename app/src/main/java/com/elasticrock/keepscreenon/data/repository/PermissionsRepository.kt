@@ -1,5 +1,6 @@
 package com.elasticrock.keepscreenon.data.repository
 
+import android.app.AppOpsManager
 import android.content.Context
 import android.content.Context.POWER_SERVICE
 import android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -9,6 +10,8 @@ import androidx.core.content.ContextCompat
 import com.elasticrock.keepscreenon.data.source.PreferencesDataStoreSource
 import com.elasticrock.keepscreenon.util.notificationPermission
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -19,6 +22,16 @@ class PermissionsRepository @Inject constructor(
     private val preferencesDataStoreSource: PreferencesDataStoreSource,
     @ApplicationContext context: Context
 ) {
+    val canDrawOverlays = callbackFlow {
+        val appOps = context.getSystemService(AppOpsManager::class.java)
+        val listener = AppOpsManager.OnOpChangedListener { _, _ ->
+            trySend(Settings.canDrawOverlays(context))
+        }
+        appOps.startWatchingMode(AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW, context.packageName, listener)
+        trySend(Settings.canDrawOverlays(context))
+        awaitClose { appOps.stopWatchingMode(listener) }
+    }
+
     val canWriteSystemSettings = flow {
         while (true) {
             emit(Settings.System.canWrite(context))

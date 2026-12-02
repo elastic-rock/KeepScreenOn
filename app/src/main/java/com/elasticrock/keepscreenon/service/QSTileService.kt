@@ -7,7 +7,6 @@ import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
 import android.os.Build
-import android.provider.Settings
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import androidx.core.net.toUri
@@ -83,21 +82,17 @@ class QSTileService : TileService() {
             when (val keepScreenOnState = keepScreenOnRepository.keepScreenOnState.first()) {
                 is KeepScreenOnState.PermissionNotGranted -> {
                     withContext(Dispatchers.Main.immediate) {
+                        val intent = Intent(keepScreenOnState.settingsAction, "package:$packageName".toUri())
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                             startActivityAndCollapse(
                                 PendingIntent.getActivity(
                                     applicationContext,
                                     1,
-                                    Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS).apply {
-                                        data = ("package:" + applicationContext.packageName).toUri()
-                                    },
+                                    intent,
                                     FLAG_IMMUTABLE + FLAG_UPDATE_CURRENT
                                 )
                             )
                         } else {
-                            val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS).apply {
-                                data = ("package:" + applicationContext.packageName).toUri()
-                            }
                             intent.addFlags(FLAG_ACTIVITY_NEW_TASK)
                             intent.addFlags(FLAG_ACTIVITY_SINGLE_TOP)
                             @Suppress("DEPRECATION", "StartActivityAndCollapseDeprecated")

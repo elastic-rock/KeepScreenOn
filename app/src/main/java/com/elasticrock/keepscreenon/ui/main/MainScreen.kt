@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.BatteryAlert
 import androidx.compose.material.icons.filled.DashboardCustomize
 import androidx.compose.material.icons.filled.EnergySavingsLeaf
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.NoEncryption
 import androidx.compose.material.icons.filled.Notifications
@@ -71,9 +72,11 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.elasticrock.keepscreenon.service.QSTileService
 import com.elasticrock.keepscreenon.R
+import com.elasticrock.keepscreenon.data.model.KeepScreenOnState
+import com.elasticrock.keepscreenon.service.QSTileService
 import com.elasticrock.keepscreenon.ui.components.PreferenceItem
 import com.elasticrock.keepscreenon.ui.components.PreferenceSubtitle
 import com.elasticrock.keepscreenon.ui.components.PreferenceSwitch
@@ -89,6 +92,19 @@ fun MainScreen(
     val state = viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val activity = LocalActivity.current
+    var canDrawOverlays by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
+    val requestPermission = { action: String ->
+        context.startActivity(Intent(action, "package:${context.packageName}".toUri()))
+    }
+
+    LifecycleResumeEffect(context) {
+        val granted = Settings.canDrawOverlays(context)
+        if (granted && !canDrawOverlays && state.value.overlayMode) {
+            viewModel.onOverlayModeChange(true)
+        }
+        canDrawOverlays = granted
+        onPauseOrDispose {}
+    }
 
     val layoutDirection = LocalLayoutDirection.current
     val displayCutout = WindowInsets.displayCutout.asPaddingValues()
@@ -117,7 +133,8 @@ fun MainScreen(
             )
         },
         floatingActionButton = {
-            if (!state.value.canWriteSystemSettings) {
+            val keepScreenOnState = state.value.keepScreenOnState
+            if (keepScreenOnState is KeepScreenOnState.PermissionNotGranted) {
                 ExtendedFloatingActionButton(
                     text = {
                         Text(stringResource(R.string.grant_permission))
@@ -125,9 +142,9 @@ fun MainScreen(
                     icon = {
                         Icon(imageVector = Icons.Filled.AddModerator, contentDescription = null)
                     },
-                    onClick = { context.startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS).apply { data = ("package:" + context.packageName).toUri() } ) }
+                    onClick = { requestPermission(keepScreenOnState.settingsAction) }
                 )
-            } else if (state.value.currentScreenTimeout == state.value.maxTimeout) {
+            } else if (keepScreenOnState is KeepScreenOnState.Enabled) {
                 ExtendedFloatingActionButton(
                     text = {
                         Text(stringResource(R.string.disable))
@@ -175,10 +192,21 @@ fun MainScreen(
                     } else {
                         PreferenceItem(
                             title = stringResource(id = R.string.modify_system_settings),
-                            description = stringResource(id = R.string.this_permission_is_required),
+                            description = stringResource(R.string.required_for_timeout_mode),
                             enabled = true,
                             icon = Icons.Filled.Settings,
-                            onClick = { context.startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS).apply { data = ("package:" + context.packageName).toUri() } ) }
+                            onClick = { requestPermission(Settings.ACTION_MANAGE_WRITE_SETTINGS) }
+                        )
+                    }
+                }
+
+                if (state.value.overlayMode && !canDrawOverlays) {
+                    item {
+                        PreferenceItem(
+                            title = stringResource(R.string.grant_overlay_permission),
+                            description = stringResource(R.string.overlay_permission_description),
+                            icon = Icons.Filled.Layers,
+                            onClick = { requestPermission(Settings.ACTION_MANAGE_OVERLAY_PERMISSION) }
                         )
                     }
                 }
@@ -242,6 +270,22 @@ fun MainScreen(
 
                 item {
                     PreferenceSubtitle(text = stringResource(id = R.string.options))
+                }
+
+                item {
+                    PreferenceSwitch(
+                        title = stringResource(R.string.overlay_mode),
+                        description = stringResource(R.string.overlay_mode_description),
+                        icon = Icons.Filled.Layers,
+                        isChecked = state.value.overlayMode,
+                        onClick = {
+                            val enabled = !state.value.overlayMode
+                            viewModel.onOverlayModeChange(enabled)
+                            if (enabled && !canDrawOverlays) {
+                                requestPermission(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
+                            }
+                        }
+                    )
                 }
 
                 item {
