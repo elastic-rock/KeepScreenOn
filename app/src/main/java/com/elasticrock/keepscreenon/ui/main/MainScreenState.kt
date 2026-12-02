@@ -11,6 +11,7 @@ data class MainScreenState(
     val displayReviewPrompt: Boolean = false,
     val isNotificationPermissionDeniedPermanently: Boolean = false,
     val canWriteSystemSettings: Boolean = false,
+    val overlayMode: Boolean = false,
     val isIgnoringBatteryOptimizations: Boolean = false,
     val isNotificationPermissionGranted: Boolean = false,
     val currentScreenTimeout: Int = 0,

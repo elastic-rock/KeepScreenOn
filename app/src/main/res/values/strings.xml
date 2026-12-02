@@ -1,6 +1,11 @@
 <resources>
     <string name="keep_screen_on">Keep Screen On</string>
     <string name="grant_permission">Grant permission</string>
+    <string name="overlay_mode">Overlay mode</string>
+    <string name="overlay_mode_description">While overlay mode is active, the screen stays on until Keep Screen On stops. Without overlay permission, the app uses the system screen timeout.</string>
+    <string name="grant_overlay_permission">Grant overlay permission</string>
+    <string name="overlay_permission_description">Allow Keep Screen On to display over other apps.</string>
+    <string name="required_for_timeout_mode">Required when using the system timeout</string>
     <string name="add_qs_tile_instructions">To add the quick settings tile, tap the edit button in the quick settings panel and add the Keep Screen On tile</string>
     <string name="add_qs_tile">Add quick settings tile</string>
     <plurals name="second">
